@@ -1,0 +1,36 @@
+# Python and tool files.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Results and saved web pages stay on your computer.
+output/
+recipes/
+*.html
+*.htm
+!tests/pages/*.html
+
+# Secrets and local settings.
+.env
+.env.*
+*.pem
+*.key
+.netrc
+secrets.*
+credentials.*
+.claude/
+CLAUDE.local.md
+
+# Files of the operating system and of editors.
+.DS_Store
+.idea/
+.vscode/
+*.log
