@@ -151,9 +151,3 @@ Many recipe websites put the recipe in a data block for programs (JSON-LD). The 
 ```sh
 uv run pytest
 ```
-
----
-
-<p align="center">
-  See also <a href="https://github.com/ceciliarodriguez1/pdf-parser">pdf-parser</a>, which does the same task for recipe PDF files.
-</p>
