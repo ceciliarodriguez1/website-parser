@@ -1,16 +1,40 @@
-# website-parser
+<h1 align="center">website-parser</h1>
 
-Read a recipe from a web page and get the recipe as JSON.
+<p align="center">
+  <b>Turn a recipe web page into clean JSON.</b><br>
+  Give it a URL. Get one tidy recipe back.
+</p>
+
+<p align="center">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11+-blue">
+  <img alt="No API key" src="https://img.shields.io/badge/API%20key-not%20needed-brightgreen">
+  <img alt="77 tests" src="https://img.shields.io/badge/tests-77%20passing-brightgreen">
+  <img alt="https only" src="https://img.shields.io/badge/https-only-informational">
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> &nbsp;|&nbsp;
+  <a href="#use">Use</a> &nbsp;|&nbsp;
+  <a href="#output">Output</a> &nbsp;|&nbsp;
+  <a href="#how-it-works">How it works</a> &nbsp;|&nbsp;
+  <a href="#safety">Safety</a> &nbsp;|&nbsp;
+  <a href="#known-limits">Known limits</a>
+</p>
+
+---
+
+## What it does
 
 ```
-URL of a recipe page  ->  website-parser  ->  recipe JSON
+https://example.com/a-recipe  -->  website-parser  -->  recipe JSON
 ```
 
-- Reads one web page from a URL
+- Reads one recipe web page from a URL
+- Ignores the story, the menus, the advertisements and the comments
 - Writes the same JSON format each time
 - Uses your Claude login. No API key.
 
-## Install
+## Quick start
 
 You need [Python 3.11+](https://www.python.org/), [uv](https://docs.astral.sh/uv/) and [Claude Code](https://claude.com/claude-code).
 
@@ -31,10 +55,13 @@ uv run website-parser https://example.com/a-recipe
 uv run website-parser https://example.com/a-recipe --out recipes/
 ```
 
-The program does not save a file unless you add `--out`.
+> **Note**
+> The program does not save a file unless you add `--out`.
+
+### Options
 
 | Option | Task |
-|---|---|
+|:--|:--|
 | `--out FOLDER` | Save the recipe as a JSON file in the folder |
 | `--id NUMBER` | Set the id of the recipe |
 | `--model NAME` | Use a different Claude model, for example `sonnet` |
@@ -69,15 +96,21 @@ The program does not save a file unless you add `--out`.
 }
 ```
 
-- `source` is the URL that you gave.
-- `id` is 1. With `--out`, `id` is the next free number in the folder.
-- A value that the page does not give is `null`.
-- `active` is always `true`.
+| Field | Rule |
+|:--|:--|
+| `source` | The URL that you gave |
+| `id` | 1. With `--out`, the next free number in the folder |
+| `active` | Always `true` |
+| All other fields | The value from the page, or `null` if the page does not give a value |
 
 ## How it works
 
+```
+ URL --> 1. download --> 2. read --> 3. Claude --> 4. check --> 5. print --> JSON
+```
+
 | Step | File | Task |
-|---|---|---|
+|:-:|:--|:--|
 | 1 | `loader.py` | Checks the URL and downloads the page |
 | 2 | `extract.py`, `_worker.py` | Reads the recipe data and the text in a separate process |
 | 3 | `fields.py` | Runs `claude -p`, and Claude returns the fields |
@@ -89,7 +122,7 @@ Many recipe websites put the recipe in a data block for programs (JSON-LD). The 
 ## Safety
 
 | Risk | Guard |
-|---|---|
+|:--|:--|
 | Leaked secrets | No key, token or login is in the code. Git ignores results, saved pages and `.env`. |
 | URL to a private network | The program refuses private and local addresses, and checks each redirect. |
 | DNS rebinding | The program looks up each host name one time and connects only to the checked address. |
@@ -106,7 +139,9 @@ Many recipe websites put the recipe in a data block for programs (JSON-LD). The 
 
 - Some websites build the page with JavaScript. The program cannot read those pages.
 - Some websites block programs or need a login. The program shows an error.
+- The program uses only the first 60,000 characters of the page text. It shows a warning if it cuts the text.
 - The guard against instructions in a page decreases the risk, but it is not perfect. The worst result is a wrong recipe value.
+- The program is not an antivirus program. It cannot tell you that a website is clean.
 - The memory limit of 2 GB works on Linux only.
 - Each run uses the usage limit of your Claude account.
 - Obey the terms of use of each website.
@@ -116,3 +151,9 @@ Many recipe websites put the recipe in a data block for programs (JSON-LD). The 
 ```sh
 uv run pytest
 ```
+
+---
+
+<p align="center">
+  See also <a href="https://github.com/ceciliarodriguez1/pdf-parser">pdf-parser</a>, which does the same task for recipe PDF files.
+</p>
